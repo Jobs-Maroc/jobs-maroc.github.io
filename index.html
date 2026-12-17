@@ -257,37 +257,48 @@
   // ضع رابط التقديم الرسمي للوظيفة الحالية مكان علامة # بين علامتي التنصيص
     const targetJobUrl = "https://jobbank.gc.ca";
 
-  let started = false;
+    let clickCount = 0;
 
   function startCountdown() {
-    if (started) return;
-    started = true;
-
     const btn = document.getElementById("apply-btn");
     const adBox = document.getElementById("timer-ad-box");
-    let seconds = 20;
 
-    // إظهار مساحة البانر 300x250 بمسافة أمان 30px فوق الزر
-    adBox.style.display = "block";
-    btn.classList.add("counting");
-    btn.innerText = "جاري التجهيز... (" + seconds + " ثانية)";
+    // الضغطة الأولى: يترك إعلان Popunder يفتح ويجهز الزر للضغطة الثانية
+    if (clickCount === 0) {
+      clickCount = 1;
+      setTimeout(() => {
+        btn.innerText = "اضغط مرة أخرى لبدء تجهيز الرابط ⏳";
+      }, 400);
+      return;
+    }
 
-    const interval = setInterval(() => {
-      seconds--;
-      if (seconds > 0) {
-        btn.innerText = "جاري التجهيز... (" + seconds + " ثانية)";
-      } else {
-        clearInterval(interval);
-        const readyLink = document.createElement("a");
-        readyLink.href = targetJobUrl;
-        readyLink.target = "_blank";
-        readyLink.rel = "noopener noreferrer";
-        readyLink.className = "btn-apply ready";
-        readyLink.innerText = "طلبك جاهز حظاً طيباً ✅";
-        btn.parentNode.replaceChild(readyLink, btn);
-      }
-    }, 1000);
+    // الضغطة الثانية: يبدأ العداد التنازلي أمام الزائر فوراً
+    if (clickCount === 1) {
+      clickCount = 2;
+      let seconds = 20;
+
+      adBox.style.display = "block";
+      btn.classList.add("counting");
+      btn.innerText = "جاري التجهيز... (" + seconds + " ثانية)";
+
+      const interval = setInterval(() => {
+        seconds--;
+        if (seconds > 0) {
+          btn.innerText = "جاري التجهيز... (" + seconds + " ثانية)";
+        } else {
+          clearInterval(interval);
+          const readyLink = document.createElement("a");
+          readyLink.href = targetJobUrl;
+          readyLink.target = "_blank";
+          readyLink.rel = "noopener noreferrer";
+          readyLink.className = "btn-apply ready";
+          readyLink.innerText = "طلبك جاهز حظاً طيباً ✅";
+          btn.parentNode.replaceChild(readyLink, btn);
+        }
+      }, 1000);
+    }
   }
+
 </script>
  <script data-cfasync="false" src="https://bauval.org/14/6a7071b52182ecf870cd2182154eaa21"></script>
 </body>
